@@ -1,4 +1,18 @@
 (function(){
+var f=document.querySelector('form.join');if(!f||!window.fetch)return;
+var m=f.querySelector('.join-msg'),b=f.querySelector('button'),i=f.querySelector('input[type=email]');
+function say(t,c){m.textContent=t;m.className='join-msg '+c;}
+f.addEventListener('submit',function(ev){ev.preventDefault();
+var v=(i.value||'').trim();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){say(f.getAttribute('data-bad'),'bad');i.focus();return;}
+b.disabled=true;say('','');
+var d={};new FormData(f).forEach(function(val,k){d[k]=val;});d.email=v;
+fetch(f.action,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
+.then(function(r){return r.json();})
+.then(function(j){if(j&&j.success){f.classList.add('done');say(f.getAttribute('data-ok'),'ok');}else{b.disabled=false;say(f.getAttribute('data-err'),'bad');}})
+.catch(function(){b.disabled=false;say(f.getAttribute('data-err'),'bad');});});
+})();
+(function(){
 var c=document.querySelector('.sparks');if(!c||!c.getContext)return;
 var x=c.getContext('2d'),N=24,H=340,W=0,d=Math.min(window.devicePixelRatio||1,2),s=[],run=false,raf=0,t0=0;
 var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
